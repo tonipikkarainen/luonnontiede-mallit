@@ -1,23 +1,27 @@
 # Luonnontieteiden mallit
 
-Interaktiivisia HTML-malleja kemian ja fysiikan opetukseen. Sivusto julkaistaan GitHub Pagesissa.
+Interaktiivisia HTML-malleja fysiikan, kemian ja tietotekniikan opetukseen. Sivusto julkaistaan GitHub Pagesissa.
 
 ## Rakenne
 
 ```
 index.html          etusivu, jossa on linkit kaikkiin malleihin
-mallit/             yksi itsenäinen HTML-tiedosto jokaista mallia kohden
+fysiikka/           fysiikan mallit
+kemia/              kemian mallit (yksi itsenäinen HTML-tiedosto per malli)
   ioniyhdisteet.html
+  alkuaineet.html
+  hiilihydraatit.html
+tietotekniikka/     tietotekniikan mallit
 .nojekyll           kertoo GitHub Pagesille, että tiedostot julkaistaan sellaisenaan
 ```
 
 ## Uuden mallin lisääminen
 
-1. Tallenna malli kansioon `mallit/`, esim. `mallit/heiluri.html`.
+1. Tallenna malli oikean aineen kansioon, esim. `fysiikka/heiluri.html`.
 2. Lisää mallin alkuun paluulinkki: `<a href="../index.html">← Kaikki mallit</a>`.
 3. Lisää `index.html`-tiedoston `MALLIT`-listaan uusi rivi:
    ```js
-   {nimi:'Heiluri',aine:'Fysiikka',kurssi:'FY2',kuvaus:'...',url:'mallit/heiluri.html'},
+   {nimi:'Heiluri',aine:'Fysiikka',kurssi:'FY2',kuvaus:'...',url:'fysiikka/heiluri.html'},
    ```
 4. Commitoi ja pushaa. Sivusto päivittyy noin minuutissa.
 

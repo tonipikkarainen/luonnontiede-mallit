@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Etusivu: kokoelma interaktiivisia malleja kemian ja fysiikan ilmiöistä.
-   Uuden mallin lisääminen: laita HTML-tiedosto kansioon mallit/ ja lisää rivi MALLIT-listaan alla. */
+   Uuden mallin lisääminen: laita HTML-tiedosto aineen kansioon (fysiikka/, kemia/ tai tietotekniikka/) ja lisää rivi MALLIT-listaan alla. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#10151b);--ink:light-dark(#15191f,#e9edf2);--muted:light-dark(#56606b,#9ba7b3);
 --line:light-dark(#dfe4ea,#28323d);--panel:light-dark(#f3f5f8,#161d25);
@@ -46,7 +46,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
   <header>
     <div>
       <h1>Luonnontieteiden mallit</h1>
-      <p class="lead">Interaktiivisia malleja kemian ja fysiikan ilmiöiden tutkimiseen ja harjoitteluun. Mallit toimivat selaimessa tietokoneella, iPadilla ja puhelimella, eikä niihin tarvitse kirjautua.</p>
+      <p class="lead">Interaktiivisia malleja fysiikan, kemian ja tietotekniikan ilmiöiden tutkimiseen ja harjoitteluun. Mallit toimivat selaimessa tietokoneella, iPadilla ja puhelimella, eikä niihin tarvitse kirjautua.</p>
     </div>
     <svg class="hero" viewBox="0 0 420 200" role="img" aria-label="Kuvituskuva: atomimalli ja aaltoliike">
       <g fill="none" stroke-width="3">
@@ -70,11 +70,11 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
 {
 // Lisää uusi malli tähän listaan. kuva = jokin THUMBS-avaimista (tai jätä pois).
 const MALLIT=[
-  {nimi:'Ioniyhdisteen muodostaja',aine:'Kemia',kurssi:'KE1',kuvaus:'Yhdistä positiivisia ja negatiivisia ioneja niin, että varaukset kumoavat toisensa. Harjoittelutilassa kirjoitetaan yhdisteen kaava.',url:'mallit/ioniyhdisteet.html',kuva:'ionit'},
-  {nimi:'Alkuaineiden merkit',aine:'Kemia',kurssi:'KE1',kuvaus:'Opettele 34 alkuaineen nimet ja kemialliset merkit visalla (vaihtoehdoista tai kirjoittaen), muistipelillä (myös kahdelle pelaajalle) tai taulukon avulla.',url:'mallit/alkuaineet.html',kuva:'alkuaineet'},
-  {nimi:'Hiilihydraattien tunnistaminen',aine:'Kemia',kurssi:'Hiilihydraatit',kuvaus:'Virtuaalilaboratorio: osoita pelkistävät sokerit kuparisulfaattikokeella ja tärkkelys jodiliuoksella työohjeen vaiheiden mukaan.',url:'mallit/hiilihydraatit.html',kuva:'putket'},
+  {nimi:'Ioniyhdisteen muodostaja',aine:'Kemia',kurssi:'KE1',kuvaus:'Yhdistä positiivisia ja negatiivisia ioneja niin, että varaukset kumoavat toisensa. Harjoittelutilassa kirjoitetaan yhdisteen kaava.',url:'kemia/ioniyhdisteet.html',kuva:'ionit'},
+  {nimi:'Alkuaineiden merkit',aine:'Kemia',kurssi:'KE1',kuvaus:'Opettele 34 alkuaineen nimet ja kemialliset merkit visalla (vaihtoehdoista tai kirjoittaen), muistipelillä (myös kahdelle pelaajalle) tai taulukon avulla.',url:'kemia/alkuaineet.html',kuva:'alkuaineet'},
+  {nimi:'Hiilihydraattien tunnistaminen',aine:'Kemia',kurssi:'Hiilihydraatit',kuvaus:'Virtuaalilaboratorio: osoita pelkistävät sokerit kuparisulfaattikokeella ja tärkkelys jodiliuoksella työohjeen vaiheiden mukaan.',url:'kemia/hiilihydraatit.html',kuva:'putket'},
 ];
-const VARI={Kemia:'var(--ke)',Fysiikka:'var(--fy)',Biologia:'var(--bi)'};
+const VARI={Kemia:'var(--ke)',Fysiikka:'var(--fy)',Tietotekniikka:'var(--bi)'};
 const THUMBS={
   ionit:`<svg viewBox="0 0 240 110" aria-hidden="true">
     <rect x="10" y="14" width="70" height="36" rx="7" fill="var(--ke)"/><rect x="82" y="14" width="70" height="36" rx="7" fill="var(--ke)"/>
