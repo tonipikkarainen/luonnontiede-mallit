@@ -21,8 +21,12 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:bal
 .lead{color:var(--muted);margin:0;max-width:56ch;font-size:17px}
 .hero{width:100%;height:auto;display:block}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:36px 0 18px}
-.filters button{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.filters button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.filters a{font-weight:600;min-height:48px;padding:8px 20px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.filters a:hover{border-color:var(--ink)}
+.filters a i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.filters a small{font-weight:500;color:var(--muted);font-size:14px}
+.filters a[aria-current=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.filters a[aria-current=true] small{color:inherit;opacity:.75}
 button:focus-visible,a:focus-visible{outline:3px solid var(--fy);outline-offset:3px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
 .card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--panel);border-radius:18px;overflow:hidden;transition:transform .15s ease}
@@ -60,7 +64,7 @@ footer{color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin
     </svg>
   </header>
 
-  <nav class="filters" id="filters" aria-label="Suodata aineen mukaan"></nav>
+  <nav class="filters" id="filters" aria-label="Oppiaineet"></nav>
   <section class="grid" id="grid" aria-live="polite"></section>
 
   <footer>Tekijä: Toni Pikkarainen. Mallit on tehty opetuskäyttöön.</footer>
@@ -99,10 +103,14 @@ const THUMBS={
   oletus:`<svg viewBox="0 0 240 110" aria-hidden="true"><circle cx="120" cy="55" r="26" fill="var(--line)"/></svg>`
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Oppiaineet: nimi ja osoitteen tunniste (#fysiikka jne.). Linkin voi jakaa suoraan oppilaille.
+const AINEET=[['Kaikki',''],['Fysiikka','fysiikka'],['Kemia','kemia'],['Tietotekniikka','tietotekniikka']];
 let valittu='Kaikki';
+function fromHash(){const h=location.hash.slice(1).toLowerCase();const a=AINEET.find(([,k])=>k&&k===h);valittu=a?a[0]:'Kaikki'}
 function filters(){
-  const aineet=['Kaikki',...new Set(MALLIT.map(m=>m.aine))];
-  document.getElementById('filters').innerHTML=aineet.length>2?aineet.map(a=>`<button aria-pressed="${a===valittu}" data-a="${esc(a)}">${esc(a)}</button>`).join(''):'';
+  document.getElementById('filters').innerHTML=AINEET.map(([a,k])=>{
+    const n=a==='Kaikki'?MALLIT.length:MALLIT.filter(m=>m.aine===a).length;
+    return `<a href="#${k}" aria-current="${a===valittu}">${a!=='Kaikki'?`<i style="background:${VARI[a]}"></i>`:''}${esc(a)} <small>${n}</small></a>`}).join('');
 }
 function grid(){
   const lista=MALLIT.filter(m=>valittu==='Kaikki'||m.aine===valittu);
@@ -115,10 +123,11 @@ function grid(){
         <p>${esc(m.kuvaus)}</p>
         <span class="go">Avaa malli →</span>
       </div>
-    </a>`).join(''):'<p class="empty">Tähän aineeseen ei ole vielä malleja.</p>';
+    </a>`).join(''):`<p class="empty">${esc(valittu)}: tähän aineeseen ei ole vielä malleja.</p>`;
 }
-document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;valittu=b.dataset.a;filters();grid()});
-filters();grid();
+function show(){fromHash();filters();grid()}
+addEventListener('hashchange',show);
+show();
 }
 </script>
 </body>
