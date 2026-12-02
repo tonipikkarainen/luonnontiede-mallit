@@ -77,6 +77,7 @@ const MALLIT=[
   {nimi:'Ioniyhdisteen muodostaja',aine:'Kemia',kurssi:'KE1',kuvaus:'Yhdistä positiivisia ja negatiivisia ioneja niin, että varaukset kumoavat toisensa. Harjoittelutilassa kirjoitetaan yhdisteen kaava.',url:'kemia/ioniyhdisteet.html',kuva:'ionit'},
   {nimi:'Alkuaineiden merkit',aine:'Kemia',kurssi:'KE1',kuvaus:'Opettele 34 alkuaineen nimet ja kemialliset merkit visalla (vaihtoehdoista tai kirjoittaen), muistipelillä (myös kahdelle pelaajalle) tai taulukon avulla.',url:'kemia/alkuaineet.html',kuva:'alkuaineet'},
   {nimi:'Hiilihydraattien tunnistaminen',aine:'Kemia',kurssi:'Hiilihydraatit',kuvaus:'Virtuaalilaboratorio: osoita pelkistävät sokerit kuparisulfaattikokeella ja tärkkelys jodiliuoksella työohjeen vaiheiden mukaan.',url:'kemia/hiilihydraatit.html',kuva:'putket'},
+  {nimi:'Muuttujat C#:ssa',aine:'Tietotekniikka',kurssi:'Ohjelmointi',kuvaus:'Harjoittele muuttujatyyppejä (int, double, string, char, bool), nimeämistä ja arvon muuttamista. Koodia suoritetaan rivi kerrallaan, ja muisti näkyy laatikkoina.',url:'tietotekniikka/muuttujat.html',kuva:'muuttujat'},
 ];
 const VARI={Kemia:'var(--ke)',Fysiikka:'var(--fy)',Tietotekniikka:'var(--bi)'};
 const THUMBS={
@@ -100,6 +101,8 @@ const THUMBS={
   putket:`<svg viewBox="0 0 240 110" aria-hidden="true">
     ${[['#2752c9',0],['#a6391b',1],['#d9a823',0],['#191a36',0],['#e0b056',0]].map(([c,sed],i)=>{const x=40+40*i;return `<path d="M${x-12} 10 V84 a12 12 0 0 0 24 0 V10" fill="none" stroke="var(--muted)" stroke-width="2.5"/><path d="M${x-10.5} 50 V84 a10.5 10.5 0 0 0 21 0 V50Z" fill="${c}" opacity=".9"/>`}).join('')}
     <path d="M18 34 H222 M18 84 H222" stroke="var(--muted)" stroke-width="2.5"/></svg>`,
+  muuttujat:`<svg viewBox="0 0 240 110" aria-hidden="true" font-family="JetBrains Mono,Menlo,monospace" text-anchor="middle">
+    ${[['int','15','ika','var(--fy)'],['string','"Aino"','nimi','var(--ke)'],['bool','true','onValmis','var(--bi)']].map(([t,v,n,c],i)=>{const x=10+77*i;return `<rect x="${x}" y="14" width="68" height="62" rx="8" fill="none" stroke="${c}" stroke-width="3"/><rect x="${x}" y="14" width="${t.length*8+10}" height="16" rx="4" fill="${c}"/><text x="${x+t.length*4+5}" y="26" font-size="11" font-weight="600" fill="var(--bg)">${t}</text><text x="${x+34}" y="56" font-size="14" font-weight="600" fill="var(--ink)">${v}</text><text x="${x+34}" y="96" font-size="11" fill="var(--muted)">${n}</text>`}).join('')}</svg>`,
   oletus:`<svg viewBox="0 0 240 110" aria-hidden="true"><circle cx="120" cy="55" r="26" fill="var(--line)"/></svg>`
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

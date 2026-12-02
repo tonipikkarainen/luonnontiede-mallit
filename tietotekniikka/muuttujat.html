@@ -1,0 +1,1995 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muuttujat C#:ssa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE: selkeä ohjelmoinnin harjoitustyökalu aloittelijoille
+   IDEA: muuttuja on laatikko muistissa: tyyppilappu kertoo mitä siihen mahtuu, nimi kyljessä, arvo sisällä
+   PICTURE: koodirivi + muistin laatikot, jotka syntyvät ja muuttuvat koodin mukana
+   COLOUR and TYPE: valkoinen pohja, jokaisella tyypillä oma värinsä; Lexend tekstiin, JetBrains Mono koodiin
+   LAYOUT: otsikko, välilehdet, työtila kahdessa sarakkeessa (koodi | muisti), kapealla allekkain */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #10151b);
+        --ink: light-dark(#15191f, #e9edf2);
+        --muted: light-dark(#56606b, #9ba7b3);
+        --line: light-dark(#dfe4ea, #28323d);
+        --panel: light-dark(#f3f5f8, #161d25);
+        --code: light-dark(#1b2129, #0b0f14);
+        --codeT: #e6edf3;
+        --int: light-dark(#1f5fbf, #6ea8ff);
+        --double: light-dark(#0f7f86, #4fd1c5);
+        --string: light-dark(#c2410c, #ff9a5c);
+        --char: light-dark(#b0306a, #ff7ab2);
+        --bool: light-dark(#7a3fb0, #c49bff);
+        --ok: light-dark(#1d7a46, #4fd18b);
+        --bad: light-dark(#b3261e, #ff8a80);
+        --tip: light-dark(#8a5a00, #ffc46b);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Lexend,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      code,
+      .mono,
+      input.mono,
+      select.mono {
+        font-family: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      }
+      .band {
+        padding: clamp(20px, 3.5vw, 48px) max(5vw, 16px);
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 10px;
+        color: var(--muted);
+        font-weight: 500;
+        text-decoration: none;
+        padding: 8px 0;
+      }
+      .back:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 42px);
+        line-height: 1.05;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0 0 10px;
+      }
+      .lead {
+        margin: 0 0 20px;
+        color: var(--muted);
+        max-width: 66ch;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+      .tabs button,
+      .chips button {
+        font: inherit;
+        font-weight: 600;
+        min-height: 44px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .tabs button[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--bg);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chips button {
+        font-weight: 500;
+        font-size: 14px;
+        min-height: 40px;
+        padding: 6px 12px;
+      }
+      .chips button.mono {
+        font-size: 13px;
+      }
+      .chips button[aria-pressed="true"] {
+        border-color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--ink);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--int);
+        outline-offset: 2px;
+      }
+      .btn {
+        font: inherit;
+        font-weight: 600;
+        min-height: 48px;
+        padding: 8px 20px;
+        border-radius: 10px;
+        border: 2px solid var(--ink);
+        background: var(--ink);
+        color: var(--bg);
+        cursor: pointer;
+      }
+      .btn.o {
+        background: none;
+        color: var(--ink);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: clamp(16px, 3vw, 32px);
+        align-items: start;
+      }
+      .panel {
+        background: var(--panel);
+        border-radius: 18px;
+        padding: clamp(16px, 2.5vw, 24px);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      /* tyyppikortit */
+      .types {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .tcard {
+        font: inherit;
+        text-align: left;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 12px 14px;
+        cursor: pointer;
+      }
+      .tcard[aria-pressed="true"] {
+        border-color: var(--tc);
+        box-shadow: inset 0 0 0 1px var(--tc);
+      }
+      .tcard .k {
+        font:
+          600 20px "JetBrains Mono",
+          monospace;
+        color: var(--tc);
+      }
+      .tcard .d {
+        font-weight: 600;
+        margin-left: 6px;
+      }
+      .tcard p {
+        margin: 4px 0 6px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .tcard code {
+        font-size: 13px;
+      }
+      /* rakentaja */
+      .builder {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        background: var(--code);
+        color: var(--codeT);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .builder select,
+      .builder input {
+        font:
+          16px "JetBrains Mono",
+          monospace;
+        min-height: 46px;
+        border-radius: 8px;
+        border: 1.5px solid #3a4552;
+        background: #0f141a;
+        color: var(--codeT);
+        padding: 6px 10px;
+      }
+      .builder input {
+        width: 9em;
+        flex: 1 1 7em;
+      }
+      .builder .sym {
+        font:
+          600 20px "JetBrains Mono",
+          monospace;
+        color: #9aa6b2;
+      }
+      .verdict {
+        margin-top: 14px;
+      }
+      .verdict .line {
+        font:
+          15px "JetBrains Mono",
+          monospace;
+        background: var(--code);
+        color: var(--codeT);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .msg {
+        margin: 6px 0;
+        padding-left: 28px;
+        position: relative;
+      }
+      .msg::before {
+        position: absolute;
+        left: 0;
+        font-weight: 700;
+      }
+      .msg.ok {
+        color: var(--ok);
+      }
+      .msg.ok::before {
+        content: "✓";
+      }
+      .msg.err {
+        color: var(--bad);
+      }
+      .msg.err::before {
+        content: "✗";
+      }
+      .msg.tip {
+        color: var(--tip);
+      }
+      .msg.tip::before {
+        content: "!";
+      }
+      .msg span {
+        color: var(--ink);
+      }
+      /* koodin väritys */
+      .kw {
+        color: #7cc4ff;
+      }
+      .st {
+        color: #ffb37a;
+      }
+      .nu {
+        color: #b5e48c;
+      }
+      .ch {
+        color: #ff9ccc;
+      }
+      .bo {
+        color: #d7a6ff;
+      }
+      .cm {
+        color: #7d8a96;
+      }
+      /* muisti */
+      .mem {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        min-height: 120px;
+        align-content: flex-start;
+      }
+      .box {
+        --tc: var(--int);
+        width: 150px;
+        border: 3px solid var(--tc);
+        border-radius: 12px;
+        background: var(--bg);
+        position: relative;
+        padding: 24px 10px 10px;
+        text-align: center;
+        transition: transform 0.2s;
+      }
+      .box .tt {
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        background: var(--tc);
+        color: var(--bg);
+        font:
+          600 13px "JetBrains Mono",
+          monospace;
+        padding: 2px 9px;
+        border-radius: 9px 0 9px 0;
+      }
+      .box .v {
+        font:
+          600 19px "JetBrains Mono",
+          monospace;
+        overflow-wrap: anywhere;
+        min-height: 1.5em;
+      }
+      .box .old {
+        font:
+          13px "JetBrains Mono",
+          monospace;
+        color: var(--muted);
+        text-decoration: line-through;
+        min-height: 1.2em;
+      }
+      .box .n {
+        font:
+          600 14px "JetBrains Mono",
+          monospace;
+        margin-top: 6px;
+        color: var(--ink);
+        border-top: 1.5px dashed var(--line);
+        padding-top: 6px;
+        overflow-wrap: anywhere;
+      }
+      .box.flash {
+        animation: flash 0.6s;
+      }
+      @keyframes flash {
+        0% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .empty {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      /* ohjelma */
+      .prog {
+        background: var(--code);
+        color: var(--codeT);
+        border-radius: 14px;
+        padding: 12px 0;
+        font:
+          15px/1.5 "JetBrains Mono",
+          monospace;
+        overflow-x: auto;
+      }
+      .prog div {
+        padding: 3px 16px 3px 12px;
+        white-space: pre;
+        border-left: 4px solid transparent;
+        display: flex;
+        gap: 14px;
+      }
+      .prog div .ln {
+        color: #6b7783;
+        width: 1.5em;
+        text-align: right;
+        flex: none;
+      }
+      .prog div.now {
+        background: rgba(124, 196, 255, 0.14);
+        border-left-color: #7cc4ff;
+      }
+      .prog div.done {
+        opacity: 0.6;
+      }
+      .why {
+        background: var(--panel);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-top: 12px;
+        min-height: 52px;
+      }
+      .pred {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      .pred input {
+        font:
+          18px "JetBrains Mono",
+          monospace;
+        min-height: 48px;
+        border-radius: 10px;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        padding: 6px 12px;
+        flex: 1 1 140px;
+      }
+      .ctrl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+        align-items: center;
+      }
+      .sw {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .sw input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--ink);
+      }
+      /* nimet ja visa */
+      .rules {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .rules li {
+        margin: 4px 0;
+      }
+      .bigname {
+        font:
+          600 clamp(28px, 5vw, 40px) "JetBrains Mono",
+          monospace;
+        background: var(--code);
+        color: var(--codeT);
+        border-radius: 14px;
+        padding: 18px 20px;
+        text-align: center;
+        overflow-wrap: anywhere;
+        margin-bottom: 14px;
+      }
+      .qhead {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+      .meter {
+        height: 6px;
+        background: var(--line);
+        border-radius: 3px;
+        margin-bottom: 16px;
+        overflow: hidden;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .ans {
+        font: inherit;
+        font-size: 17px;
+        font-weight: 500;
+        min-height: 56px;
+        border-radius: 12px;
+        border: 2px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+        cursor: pointer;
+        padding: 8px 12px;
+        text-align: left;
+      }
+      .ans.mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 16px;
+      }
+      .ans.right {
+        border-color: var(--ok);
+        background: color-mix(in srgb, var(--ok) 14%, var(--bg));
+      }
+      .ans.wrong {
+        border-color: var(--bad);
+        background: color-mix(in srgb, var(--bad) 14%, var(--bg));
+      }
+      .ans:disabled {
+        cursor: default;
+      }
+      .fb {
+        margin-top: 14px;
+      }
+      .fb p {
+        margin: 0 0 8px;
+      }
+      .g {
+        color: var(--ok);
+      }
+      .b {
+        color: var(--bad);
+      }
+      .big {
+        font-size: clamp(48px, 8vw, 72px);
+        font-weight: 700;
+        line-height: 1;
+      }
+      .qcode {
+        font:
+          15px/1.5 "JetBrains Mono",
+          monospace;
+        background: var(--code);
+        color: var(--codeT);
+        border-radius: 12px;
+        padding: 12px 16px;
+        white-space: pre;
+        overflow-x: auto;
+        margin: 0 0 14px;
+      }
+      .prog div .mk {
+        width: 1.2em;
+        flex: none;
+        font-weight: 700;
+      }
+      .prog div .mk.g {
+        color: #4fd18b;
+      }
+      .prog div .mk.b {
+        color: #ff8a80;
+      }
+      .score {
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .q {
+        font-size: 19px;
+        font-weight: 500;
+        margin: 0 0 12px;
+      }
+      @media (max-width: 800px) {
+        .two {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 520px) {
+        .opts {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .box {
+          width: calc(50% - 7px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .box.flash {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="band">
+      <a class="back" href="../index.html">← Kaikki mallit</a>
+      <h1>Muuttujat C#:ssa</h1>
+      <p class="lead">
+        Muuttuja on nimetty laatikko tietokoneen muistissa. Tyyppi kertoo,
+        millaista tietoa laatikkoon mahtuu, nimellä laatikkoon viitataan, ja
+        arvoa voi muuttaa ohjelman aikana.
+      </p>
+      <nav class="tabs" id="tabs" aria-label="Osiot">
+        <button data-tab="tyypit" aria-pressed="true">
+          1. Tyypit ja sijoitus
+        </button>
+        <button data-tab="nimet" aria-pressed="false">2. Nimeäminen</button>
+        <button data-tab="muutos" aria-pressed="false">
+          3. Arvon muuttaminen
+        </button>
+        <button data-tab="visa" aria-pressed="false">4. Testaa itsesi</button>
+        <button data-tab="haaste" aria-pressed="false">5. Vaikea haaste</button>
+      </nav>
+      <section id="view"></section>
+    </main>
+
+    <script>
+      {
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+        const shuf = (a) => {
+          a = a.slice();
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        };
+        const TYPES = {
+          int: {
+            d: "kokonaisluku",
+            p: "Kokonaisluvut ilman desimaaleja.",
+            ex: "int ika = 15;",
+            hint: "15",
+          },
+          double: {
+            d: "desimaaliluku",
+            p: "Luvut, joissa voi olla desimaaleja. Desimaalierotin on piste.",
+            ex: "double pituus = 1.72;",
+            hint: "1.72",
+          },
+          string: {
+            d: "teksti",
+            p: "Mitä tahansa tekstiä lainausmerkeissä.",
+            ex: 'string nimi = "Aino";',
+            hint: '"Aino"',
+          },
+          char: {
+            d: "yksi merkki",
+            p: "Täsmälleen yksi merkki heittomerkeissä.",
+            ex: "char kirjain = 'A';",
+            hint: "'A'",
+          },
+          bool: {
+            d: "totuusarvo",
+            p: "Vain kaksi arvoa: true (tosi) tai false (epätosi).",
+            ex: "bool valmis = false;",
+            hint: "false",
+          },
+        };
+        const TN = Object.keys(TYPES);
+        const KW =
+          "abstract as base bool break byte case catch char checked class const continue decimal default delegate do double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref return sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong unchecked unsafe ushort using virtual void volatile while".split(
+            " ",
+          );
+
+        /* värikoodaus C#-riville */
+        function hl(code) {
+          return esc(code).replace(
+            /(&quot;.*?&quot;)|(&#39;.*?&#39;)|\b(int|double|string|char|bool|var)\b|\b(true|false)\b|(\/\/.*$)|\b(\d+(\.\d+)?)\b/g,
+            (m, s, c, k, b, cm, n) =>
+              s
+                ? `<span class="st">${s}</span>`
+                : c
+                  ? `<span class="ch">${c}</span>`
+                  : k
+                    ? `<span class="kw">${k}</span>`
+                    : b
+                      ? `<span class="bo">${b}</span>`
+                      : cm
+                        ? `<span class="cm">${cm}</span>`
+                        : `<span class="nu">${n}</span>`,
+          );
+        }
+        function fmt(t, v) {
+          if (t === "string") return '"' + v + '"';
+          if (t === "char") return "'" + v + "'";
+          if (t === "bool") return v ? "true" : "false";
+          if (t === "double")
+            return Number.isInteger(v) ? String(v) : String(v);
+          return String(v);
+        }
+        function boxH(name, t, v, old, flash) {
+          return `<div class="box${flash ? " flash" : ""}" style="--tc:var(--${t})"><span class="tt">${t}</span><div class="old">${old !== undefined ? esc(old) : ""}</div><div class="v">${esc(v)}</div><div class="n">${esc(name)}</div></div>`;
+        }
+
+        /* ---------- nimien ja arvojen tarkistus ---------- */
+        function checkName(n, mem) {
+          const e = [],
+            t = [];
+          if (!n) return { e: ["Anna muuttujalle nimi."], t };
+          if (/\s/.test(n))
+            e.push(
+              "Nimessä ei saa olla välilyöntejä. Kirjoita sanat yhteen camelCase-tyylillä, esim. pelaajanNimi.",
+            );
+          if (/^\d/.test(n))
+            e.push(
+              "Nimi ei saa alkaa numerolla. Numero saa olla nimen keskellä tai lopussa, esim. pelaaja2.",
+            );
+          if (/[^\p{L}\p{N}_\s]/u.test(n))
+            e.push(
+              "Nimessä saa olla vain kirjaimia, numeroita ja alaviivoja (_). Esimerkiksi - . ! ? € eivät käy.",
+            );
+          if (KW.includes(n))
+            e.push(
+              `<b>${esc(n)}</b> on C#:n varattu sana, eikä sitä voi käyttää muuttujan nimenä.`,
+            );
+          if (mem && mem.some((v) => v.n === n))
+            e.push(
+              `Muuttuja <b>${esc(n)}</b> on jo olemassa. Samaa nimeä ei voi esitellä uudelleen, mutta sen arvoa voi muuttaa ilman tyyppiä: <code>${esc(n)} = …;</code>`,
+            );
+          if (!e.length) {
+            if (/[äöåÄÖÅ]/.test(n))
+              t.push(
+                "Ääkköset ovat sallittuja, mutta niitä kannattaa välttää. Kirjoita esim. ika eikä ikä.",
+              );
+            if (/^[A-Z]/.test(n))
+              t.push(
+                "Sallittu, mutta muuttujan nimi aloitetaan yleensä pienellä kirjaimella (camelCase), esim. pisteMaara.",
+              );
+            if (/[a-zA-Z0-9]_[a-zA-Z]/.test(n))
+              t.push(
+                "C#:ssa suositaan camelCasea: pelaajanNimi eikä pelaajan_nimi.",
+              );
+            if (n.length === 1 && !"ijk".includes(n))
+              t.push(
+                "Yhden kirjaimen nimi on sallittu, mutta kuvaava nimi kertoo paremmin, mitä muuttuja sisältää.",
+              );
+            if (KW.includes(n.toLowerCase()))
+              t.push(
+                "Sallittu, koska C# erottaa isot ja pienet kirjaimet. Varatun sanan näköinen nimi on kuitenkin hämäävä.",
+              );
+          }
+          return { e, t };
+        }
+        function literal(v, mem) {
+          v = v.trim();
+          if (!v) return { k: "err", m: "Anna muuttujalle arvo." };
+          if (/^-?\d+$/.test(v))
+            return Math.abs(+v) > 2147483647
+              ? { k: "long", val: +v }
+              : { k: "int", val: +v };
+          if (/^-?\d*\.\d+[dD]?$/.test(v) || /^-?\d+[dD]$/.test(v))
+            return { k: "double", val: parseFloat(v) };
+          if (/^-?\d*\.?\d+[fF]$/.test(v))
+            return { k: "float", val: parseFloat(v) };
+          if (/^-?\d*\.?\d+[mM]$/.test(v))
+            return { k: "decimal", val: parseFloat(v) };
+          if (/^-?\d+,\d+$/.test(v))
+            return {
+              k: "err",
+              m: `C#:ssa desimaalierotin on piste, ei pilkku. Kirjoita <code>${esc(v.replace(",", "."))}</code>.`,
+            };
+          if (
+            /^".*"$/s.test(v) &&
+            v.length >= 2 &&
+            !/[^\\]"/.test(v.slice(1, -1))
+          )
+            return { k: "string", val: v.slice(1, -1) };
+          if (/^'.'$/.test(v)) return { k: "char", val: v[1] };
+          if (v === "''")
+            return {
+              k: "err",
+              m: "char-muuttujassa pitää olla täsmälleen yksi merkki. Heittomerkit eivät saa olla tyhjät.",
+            };
+          if (/^'.+'$/.test(v))
+            return {
+              k: "err",
+              m: 'char-muuttujaan mahtuu vain yksi merkki. Useampi merkki on tekstiä, joka kirjoitetaan lainausmerkkeihin "…" ja tallennetaan string-muuttujaan.',
+            };
+          if (v === "true" || v === "false")
+            return { k: "bool", val: v === "true" };
+          if (/^(true|false)$/i.test(v))
+            return {
+              k: "err",
+              m: `C#:ssa totuusarvot kirjoitetaan pienillä kirjaimilla: <code>${v.toLowerCase()}</code>.`,
+            };
+          if (/^"[^"]*$/.test(v) || /^[^"]*"$/.test(v))
+            return {
+              k: "err",
+              m: "Lainausmerkki puuttuu tekstin alusta tai lopusta.",
+            };
+          if (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(v)) {
+            const m = mem.find((x) => x.n === v);
+            if (m) return { k: m.t, val: m.v, ref: v };
+            return {
+              k: "err",
+              m: `Nimellä <b>${esc(v)}</b> ei ole muuttujaa. Jos tarkoitit tekstiä, laita se lainausmerkkeihin: <code>"${esc(v)}"</code>.`,
+            };
+          }
+          return {
+            k: "err",
+            m: "C# ei ymmärrä tätä arvoa. Tarkista, että teksti on lainausmerkeissä ja desimaaliluvussa on piste.",
+          };
+        }
+        function compat(T, L) {
+          const k = L.k;
+          if (k === T) return { ok: 1 };
+          if (T === "double" && k === "int")
+            return {
+              ok: 1,
+              t: "Kokonaisluku käy myös double-muuttujaan. Se muuttuu automaattisesti desimaaliluvuksi.",
+            };
+          if (T === "double" && k === "float") return { ok: 1 };
+          if (T === "double" && k === "long") return { ok: 1 };
+          const what =
+            {
+              int: "kokonaisluku (int)",
+              double: "desimaaliluku (double)",
+              float: "float-luku",
+              decimal: "decimal-luku",
+              string: "teksti (string)",
+              char: "merkki (char)",
+              bool: "totuusarvo (bool)",
+              long: "liian suuri kokonaisluku",
+            }[k] || k;
+          if (T === "int" && ["double", "float", "decimal"].includes(k))
+            return {
+              m: "Desimaalilukua ei voi sijoittaa int-muuttujaan, koska desimaalit katoaisivat. Käytä double-tyyppiä tai kokonaislukua.",
+            };
+          if (T === "int" && k === "long")
+            return {
+              m: "Luku on liian suuri int-muuttujaan (suurin on 2147483647).",
+            };
+          if (T === "string" && k === "char")
+            return {
+              m:
+                'Arvo on yksi merkki (char), koska se on heittomerkeissä. Tekstiin tarvitaan lainausmerkit: "' +
+                esc(L.val) +
+                '".',
+            };
+          if (T === "string")
+            return {
+              m: `Arvo on ${what}. string-muuttujaan sijoitetaan tekstiä lainausmerkeissä, esim. <code>"${esc(fmtAny(L))}"</code>.`,
+            };
+          if (T === "char" && k === "string")
+            return {
+              m:
+                L.val.length === 1
+                  ? `Lainausmerkit tekevät arvosta tekstin. Merkki kirjoitetaan heittomerkkeihin: <code>'${esc(L.val)}'</code>.`
+                  : "char-muuttujaan mahtuu vain yksi merkki heittomerkeissä, esim. 'A'.",
+            };
+          if (T === "char")
+            return {
+              m: `Arvo on ${what}. char-muuttujaan sijoitetaan yksi merkki heittomerkeissä, esim. 'A'.`,
+            };
+          if (T === "bool")
+            return {
+              m: `Arvo on ${what}. bool-muuttujaan voi sijoittaa vain true tai false.`,
+            };
+          return { m: `Arvo on ${what}, eikä se sovi ${T}-muuttujaan.` };
+        }
+        const fmtAny = (L) =>
+          L.k === "bool" ? (L.val ? "true" : "false") : String(L.val);
+
+        /* ---------- 1. tyypit ja sijoitus ---------- */
+        const S1 = {
+          t: "int",
+          name: "",
+          val: "",
+          mem: [],
+          res: null,
+          last: null,
+        };
+        const EXAMPLES = [
+          ["int", "pisteet", "10"],
+          ["int", "luku", "3.5"],
+          ["double", "hinta", "2,50"],
+          ["double", "pituus", "1.72"],
+          ["string", "nimi", "Aino"],
+          ["string", "kaupunki", '"Jyväskylä"'],
+          ["char", "kirjain", '"A"'],
+          ["char", "merkki", "'B'"],
+          ["bool", "valmis", "True"],
+          ["bool", "onKesa", "false"],
+          ["int", "2pelaaja", "2"],
+          ["string", "pelaajan nimi", '"Eetu"'],
+          ["int", "int", "5"],
+          ["double", "ikä", "14"],
+        ];
+        function viewTypes() {
+          $("view").innerHTML = `
+  <div class="types">${TN.map((t) => `<button class="tcard" data-type="${t}" aria-pressed="${S1.t === t}" style="--tc:var(--${t})"><span class="k">${t}</span><span class="d">${TYPES[t].d}</span><p>${TYPES[t].p}</p><code>${esc(TYPES[t].ex)}</code></button>`).join("")}</div>
+  <div class="two">
+    <div>
+      <h2>Esittele muuttuja</h2>
+      <p class="muted" style="margin:0 0 10px">Valitse tyyppi, keksi nimi ja anna arvo. Tarkistus kertoo, kelpaako rivi C#:lle.</p>
+      <form class="builder" id="bform">
+        <select id="bt" class="mono" aria-label="Tyyppi">${TN.map((t) => `<option ${t === S1.t ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <input id="bn" class="mono" placeholder="nimi" aria-label="Muuttujan nimi" value="${esc(S1.name)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <span class="sym">=</span>
+        <input id="bv" class="mono" placeholder="${esc(TYPES[S1.t].hint)}" aria-label="Arvo" value="${esc(S1.val)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <span class="sym">;</span>
+        <button class="btn" style="background:#e6edf3;color:#15191f;border-color:#e6edf3">Tarkista</button>
+      </form>
+      <div class="verdict" id="verdict">${S1.res || ""}</div>
+      <p class="muted" style="margin:18px 0 8px;font-size:14px">Kokeile näitä. Osa on tahallaan virheellisiä:</p>
+      <div class="chips">${EXAMPLES.map((x, i) => `<button class="mono" data-ex="${i}">${esc(x[0] + " " + x[1] + " = " + x[2])}</button>`).join("")}</div>
+    </div>
+    <div class="panel">
+      <h2>Muisti</h2>
+      <p class="muted" style="margin:0 0 14px;font-size:14px">Onnistuneet muuttujat tulevat tänne laatikoiksi. Arvona voi käyttää myös toista muuttujaa, esim. <code>int kopio = pisteet;</code></p>
+      <div class="mem">${S1.mem.length ? S1.mem.map((v, i) => boxH(v.n, v.t, fmt(v.t, v.v), undefined, i === S1.mem.length - 1 && S1.last)).join("") : '<p class="empty">Muistissa ei ole vielä muuttujia.</p>'}</div>
+      ${S1.mem.length ? '<button class="btn o" id="clr" style="margin-top:16px">Tyhjennä muisti</button>' : ""}
+    </div>
+  </div>`;
+          S1.last = null;
+        }
+        function tryDeclare() {
+          const T = $("bt").value,
+            n = $("bn").value.trim(),
+            raw = $("bv").value;
+          S1.t = T;
+          S1.name = n;
+          S1.val = raw;
+          const N = checkName(n, S1.mem),
+            L = literal(raw, S1.mem);
+          const C = L.k === "err" ? { m: L.m } : compat(T, L);
+          let h = `<div class="line">${hl(`${T} ${n || "?"} = ${raw.trim() || "?"};`)}</div>`;
+          h += N.e.length
+            ? N.e.map((x) => `<p class="msg err">${x}</p>`).join("")
+            : `<p class="msg ok">Nimi <b>${esc(n)}</b> on sallittu.</p>`;
+          h += N.t.map((x) => `<p class="msg tip">${x}</p>`).join("");
+          h += C.ok
+            ? `<p class="msg ok">Arvo sopii ${T}-muuttujaan.${L.ref ? ` Muuttujaan kopioidaan muuttujan ${esc(L.ref)} arvo.` : ""}</p>` +
+              (C.t ? `<p class="msg tip">${C.t}</p>` : "")
+            : `<p class="msg err">${C.m}</p>`;
+          if (!N.e.length && C.ok) {
+            let v = L.val;
+            if (T === "double") v = Number(v);
+            S1.mem.push({ n, t: T, v });
+            S1.last = 1;
+            S1.name = "";
+            S1.val = "";
+            h += `<p class="msg ok"><b>Muuttuja luotiin muistiin.</b></p>`;
+          } else h += `<p class="msg err"><b>C# ei hyväksy tätä riviä.</b></p>`;
+          S1.res = h;
+          viewTypes();
+        }
+
+        /* ---------- 2. nimeäminen ---------- */
+        const NAMES = [
+          "pisteet",
+          "2pelaaja",
+          "pelaajanNimi",
+          "pelaajan nimi",
+          "ika",
+          "ikä",
+          "int",
+          "Int",
+          "_laskuri",
+          "hinta€",
+          "summa-luku",
+          "x",
+          "kokonaisSumma",
+          "class",
+          "luku2",
+          "oma.nimi",
+          "MaxArvo",
+          "onValmis",
+          "string",
+          "tulos!",
+          "pelaaja_1",
+          "i",
+          "nopeusKmh",
+          "#vari",
+          "arvo 2",
+          "etunimi",
+        ];
+        const S2 = { list: [], i: 0, score: 0, ans: null };
+        function startNames() {
+          S2.list = shuf(NAMES).slice(0, 10);
+          S2.i = 0;
+          S2.score = 0;
+          S2.ans = null;
+        }
+        function viewNames() {
+          let right;
+          if (S2.i >= S2.list.length) {
+            right = `<div style="text-align:center"><div class="big">${S2.score} / ${S2.list.length}</div><p class="q" style="margin-top:10px">${S2.score === S2.list.length ? "Kaikki oikein!" : "Hyvä! Kertaa vielä säännöt vasemmalta."}</p><button class="btn" id="nAgain">Uusi kierros</button></div>`;
+          } else {
+            const n = S2.list[S2.i],
+              c = checkName(n),
+              ok = !c.e.length;
+            right = `<div class="qhead"><span>Nimi ${S2.i + 1} / ${S2.list.length}</span><span>Oikein ${S2.score}</span></div><div class="meter"><i style="width:${(S2.i / S2.list.length) * 100}%"></i></div>
+      <p class="q">Kelpaako tämä C#-muuttujan nimeksi?</p><div class="bigname">${esc(n)}</div>
+      <div class="opts">${["Sallittu", "Ei sallittu"].map((t, k) => `<button class="ans${S2.ans !== null && (k === 0) === ok ? " right" : S2.ans === k ? " wrong" : ""}" data-na="${k}" ${S2.ans !== null ? "disabled" : ""}>${t}</button>`).join("")}</div>`;
+            if (S2.ans !== null) {
+              const good = (S2.ans === 0) === ok;
+              right += `<div class="fb"><p class="${good ? "g" : "b"}"><b>${good ? "Oikein!" : "Ei aivan."}</b> ${ok ? "Nimi on sallittu." : "Nimi ei kelpaa."}</p>${c.e.map((x) => `<p class="msg err">${x}</p>`).join("")}${c.t.map((x) => `<p class="msg tip">${x}</p>`).join("")}
+        <button class="btn" id="nNext">${S2.i + 1 < S2.list.length ? "Seuraava" : "Tulokset"} →</button></div>`;
+            }
+          }
+          $("view").innerHTML = `<div class="two">
+    <div class="panel"><h2>Nimeämisen säännöt</h2>
+      <ul class="rules"><li>Nimi alkaa kirjaimella tai alaviivalla, <b>ei numerolla</b>.</li><li>Nimessä saa olla vain kirjaimia, numeroita ja alaviivoja. <b>Ei välilyöntejä</b> eikä merkkejä kuten - . ! ? €.</li><li>Nimi ei saa olla C#:n <b>varattu sana</b>, kuten int, string, class tai if.</li><li>Isot ja pienet kirjaimet ovat eri merkkejä: <code>pisteet</code> ja <code>Pisteet</code> ovat eri muuttujat.</li></ul>
+      <h2 style="margin-top:18px">Hyvät tavat</h2>
+      <ul class="rules"><li>Käytä <b>kuvaavaa</b> nimeä: <code>pisteet</code> eikä <code>p</code>.</li><li>Kirjoita monisanaiset nimet <b>camelCase</b>-tyylillä: <code>pelaajanNimi</code>, <code>onValmis</code>.</li><li>Aloita pienellä kirjaimella ja vältä ääkkösiä.</li><li>bool-muuttujan nimi kuulostaa kysymykseltä: <code>onValmis</code>, <code>onKesa</code>.</li></ul></div>
+    <div>${right}</div></div>`;
+        }
+
+        /* ---------- 3. arvon muuttaminen ---------- */
+        const PROGS = [
+          {
+            nimi: "Pisteet",
+            l: [
+              {
+                c: "int pisteet = 0;",
+                n: "pisteet",
+                t: "int",
+                v: 0,
+                w: "Esitellään int-muuttuja pisteet ja annetaan sille alkuarvo 0.",
+              },
+              {
+                c: "pisteet = 10;",
+                n: "pisteet",
+                v: 10,
+                w: "Uusi arvo korvaa vanhan. Tyyppiä ei kirjoiteta enää uudelleen, koska muuttuja on jo olemassa.",
+              },
+              {
+                c: "pisteet = pisteet + 5;",
+                n: "pisteet",
+                v: 15,
+                w: "Ensin lasketaan oikea puoli: 10 + 5 = 15. Sitten tulos sijoitetaan muuttujaan.",
+              },
+              {
+                c: "pisteet += 3;",
+                n: "pisteet",
+                v: 18,
+                w: "pisteet += 3 on lyhyempi tapa kirjoittaa pisteet = pisteet + 3.",
+              },
+              {
+                c: "pisteet++;",
+                n: "pisteet",
+                v: 19,
+                w: "++ kasvattaa arvoa yhdellä.",
+              },
+              {
+                c: "pisteet--;",
+                n: "pisteet",
+                v: 18,
+                w: "-- vähentää arvoa yhdellä.",
+              },
+            ],
+          },
+          {
+            nimi: "Tervehdys",
+            l: [
+              {
+                c: 'string nimi = "Aino";',
+                n: "nimi",
+                t: "string",
+                v: "Aino",
+                w: "Teksti kirjoitetaan lainausmerkkeihin.",
+              },
+              {
+                c: 'string tervehdys = "Hei " + nimi;',
+                n: "tervehdys",
+                t: "string",
+                v: "Hei Aino",
+                w: "Plus-merkki liittää tekstit yhteen. Muuttujasta nimi otetaan sen nykyinen arvo.",
+              },
+              {
+                c: 'nimi = "Eetu";',
+                n: "nimi",
+                v: "Eetu",
+                w: 'Muuttujan nimi arvo vaihtuu, mutta tervehdys ei muutu. Sen arvo laskettiin jo aiemmin, kun nimi oli vielä "Aino".',
+              },
+              {
+                c: 'tervehdys = tervehdys + "!";',
+                n: "tervehdys",
+                v: "Hei Aino!",
+                w: "Vanhan tekstin perään lisätään huutomerkki.",
+              },
+            ],
+          },
+          {
+            nimi: "Jakolasku",
+            l: [
+              { c: "int a = 7;", n: "a", t: "int", v: 7, w: "Kokonaisluku 7." },
+              { c: "int b = 2;", n: "b", t: "int", v: 2, w: "Kokonaisluku 2." },
+              {
+                c: "int tulos = a / b;",
+                n: "tulos",
+                t: "int",
+                v: 3,
+                w: "Kahden kokonaisluvun jakolasku antaa kokonaisluvun: desimaalit katkaistaan pois. 7 / 2 = 3.",
+              },
+              {
+                c: "int jaannos = a % b;",
+                n: "jaannos",
+                t: "int",
+                v: 1,
+                w: "% antaa jakojäännöksen: 7 = 3 · 2 + 1.",
+              },
+              {
+                c: "double tarkka = 7.0 / 2;",
+                n: "tarkka",
+                t: "double",
+                v: 3.5,
+                w: "Kun toinen luvuista on desimaaliluku, tulos on desimaaliluku: 3.5.",
+              },
+            ],
+          },
+          {
+            nimi: "Arvojen vaihto",
+            l: [
+              { c: "int x = 5;", n: "x", t: "int", v: 5, w: "x saa arvon 5." },
+              { c: "int y = 8;", n: "y", t: "int", v: 8, w: "y saa arvon 8." },
+              {
+                c: "int apu = x;",
+                n: "apu",
+                t: "int",
+                v: 5,
+                w: "Muuttujaan apu kopioidaan x:n arvo. Tämä tehdään, jotta arvo 5 ei katoa.",
+              },
+              {
+                c: "x = y;",
+                n: "x",
+                v: 8,
+                w: "x saa y:n arvon 8. Vanha arvo 5 on tallessa apu-muuttujassa.",
+              },
+              {
+                c: "y = apu;",
+                n: "y",
+                v: 5,
+                w: "y saa apu-muuttujan arvon 5. Nyt x ja y ovat vaihtaneet arvoja.",
+              },
+            ],
+          },
+          {
+            nimi: "Totuusarvot",
+            l: [
+              {
+                c: "bool valoPaalla = false;",
+                n: "valoPaalla",
+                t: "bool",
+                v: false,
+                w: "Valo on aluksi pois päältä.",
+              },
+              {
+                c: "valoPaalla = true;",
+                n: "valoPaalla",
+                v: true,
+                w: "Valo laitetaan päälle.",
+              },
+              {
+                c: "valoPaalla = !valoPaalla;",
+                n: "valoPaalla",
+                v: false,
+                w: "! kääntää totuusarvon päinvastaiseksi: true muuttuu falseksi.",
+              },
+              {
+                c: "int lampo = 22;",
+                n: "lampo",
+                t: "int",
+                v: 22,
+                w: "Lämpötila on 22 astetta.",
+              },
+              {
+                c: "bool onLammin = lampo > 20;",
+                n: "onLammin",
+                t: "bool",
+                v: true,
+                w: "Vertailu 22 > 20 on tosi, joten muuttuja saa arvon true.",
+              },
+            ],
+          },
+          {
+            nimi: "Kirjaimet",
+            l: [
+              {
+                c: "char eka = 'K';",
+                n: "eka",
+                t: "char",
+                v: "K",
+                w: "char-muuttujaan tallennetaan yksi merkki heittomerkeissä.",
+              },
+              {
+                c: 'string sana = "Kissa";',
+                n: "sana",
+                t: "string",
+                v: "Kissa",
+                w: "string-muuttujaan tallennetaan tekstiä lainausmerkeissä.",
+              },
+              {
+                c: "eka = sana[2];",
+                n: "eka",
+                v: "s",
+                w: "sana[2] on tekstin kolmas merkki, koska numerointi alkaa nollasta: K=0, i=1, s=2.",
+              },
+              {
+                c: "sana = sana + eka;",
+                n: "sana",
+                v: "Kissas",
+                w: "Tekstiin voi liittää merkin plus-merkillä.",
+              },
+            ],
+          },
+        ];
+        const S3 = {
+          p: 0,
+          i: 0,
+          vars: {},
+          order: [],
+          predict: false,
+          fb: "",
+          last: null,
+          old: undefined,
+        };
+        function resetProg() {
+          S3.i = 0;
+          S3.vars = {};
+          S3.order = [];
+          S3.fb = "";
+          S3.last = null;
+          S3.old = undefined;
+        }
+        function viewProg() {
+          const P = PROGS[S3.p],
+            done = S3.i >= P.l.length,
+            next = P.l[S3.i];
+          const tOf = (n) =>
+            S3.vars[n]
+              ? S3.vars[n].t
+              : (P.l.find((x) => x.n === n && x.t) || {}).t;
+          $("view").innerHTML = `
+  <div class="chips" style="margin-bottom:18px">${PROGS.map((p, k) => `<button data-prog="${k}" aria-pressed="${k === S3.p}">${p.nimi}</button>`).join("")}</div>
+  <div class="two">
+    <div>
+      <div class="prog">${P.l.map((x, k) => `<div class="${k === S3.i ? "now" : k < S3.i ? "done" : ""}"><span class="ln">${k + 1}</span><span>${hl(x.c)}</span></div>`).join("")}</div>
+      ${
+        done
+          ? `<div class="why"><b>Ohjelma suoritettu.</b> ${S3.fb}</div>`
+          : S3.predict
+            ? `<p style="margin:14px 0 0">Mikä on muuttujan <code><b>${esc(next.n)}</b></code> arvo rivin ${S3.i + 1} jälkeen?</p>
+          <form class="pred" id="pform"><input id="pin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ennuste" placeholder="arvo"><button class="btn">Tarkista ja suorita</button></form>
+          ${S3.fb ? `<div class="why">${S3.fb}</div>` : ""}`
+            : `<div class="why">${S3.fb || "Paina <b>Suorita rivi</b>, niin ohjelma etenee rivi kerrallaan."}</div>`
+      }
+      <div class="ctrl">
+        ${!done && !S3.predict ? '<button class="btn" id="step">Suorita rivi ' + (S3.i + 1) + "</button>" : ""}
+        <button class="btn o" id="rst">Alusta</button>
+        <label class="sw"><input type="checkbox" id="pred" ${S3.predict ? "checked" : ""}> Ennusta ensin arvo</label>
+      </div>
+    </div>
+    <div class="panel"><h2>Muisti</h2>
+      <div class="mem">${S3.order.length ? S3.order.map((n) => boxH(n, S3.vars[n].t, fmt(S3.vars[n].t, S3.vars[n].v), n === S3.last ? S3.old : undefined, n === S3.last)).join("") : '<p class="empty">Muisti on tyhjä. Muuttujat syntyvät, kun ne esitellään.</p>'}</div>
+    </div>
+  </div>`;
+          if ($("pin")) $("pin").focus({ preventScroll: true });
+        }
+        function runLine() {
+          const P = PROGS[S3.p],
+            x = P.l[S3.i];
+          const prev = S3.vars[x.n];
+          S3.old = prev ? fmt(prev.t, prev.v) : undefined;
+          if (x.t) {
+            S3.vars[x.n] = { t: x.t, v: x.v };
+            S3.order.push(x.n);
+          } else S3.vars[x.n].v = x.v;
+          S3.last = x.n;
+          S3.i++;
+        }
+        function norm(t, s) {
+          s = s.trim();
+          if (t === "string") return s.replace(/^"(.*)"$/s, "$1");
+          if (t === "char") return s.replace(/^'(.*)'$/s, "$1");
+          if (t === "bool") return s.toLowerCase();
+          if (t === "double" || t === "int") {
+            const n = parseFloat(s.replace(",", "."));
+            return isNaN(n) ? s : String(n);
+          }
+          return s;
+        }
+        function predict(v) {
+          const P = PROGS[S3.p],
+            x = P.l[S3.i],
+            t = x.t || S3.vars[x.n].t,
+            ok = norm(t, v) === norm(t, fmt(t, x.v));
+          runLine();
+          S3.fb = `<p class="${ok ? "g" : "b"}" style="margin:0 0 4px"><b>${ok ? "Oikein!" : "Ei aivan."}</b> ${esc(x.n)} = ${esc(fmt(t, x.v))}</p>${x.w}`;
+          if (S3.i >= P.l.length)
+            S3.fb += " Voit valita uuden ohjelman yläpuolelta.";
+        }
+
+        /* ---------- 4. visa ---------- */
+        const BANK = [
+          {
+            q: "Mikä tyyppi sopii arvolle?",
+            c: "3.14",
+            o: ["int", "double", "string", "bool"],
+            a: 1,
+            x: "3.14 on desimaaliluku, joten se tallennetaan double-muuttujaan.",
+          },
+          {
+            q: "Mikä tyyppi sopii arvolle?",
+            c: '"kissa"',
+            o: ["char", "string", "int", "bool"],
+            a: 1,
+            x: "Lainausmerkeissä oleva teksti on string.",
+          },
+          {
+            q: "Mikä tyyppi sopii arvolle?",
+            c: "'k'",
+            o: ["string", "char", "bool", "double"],
+            a: 1,
+            x: "Yksi merkki heittomerkeissä on char.",
+          },
+          {
+            q: "Mikä tyyppi sopii arvolle?",
+            c: "false",
+            o: ["string", "int", "bool", "char"],
+            a: 2,
+            x: "true ja false ovat totuusarvoja eli bool-tyyppiä.",
+          },
+          {
+            q: "Mikä tyyppi sopii arvolle?",
+            c: "-42",
+            o: ["int", "char", "bool", "string"],
+            a: 0,
+            x: "Negatiivinen kokonaisluku on int.",
+          },
+          {
+            q: "Mikä tyyppi sopii oppilaan pituudelle metreinä?",
+            o: ["int", "double", "bool", "char"],
+            a: 1,
+            x: "Pituudessa on desimaaleja, esim. 1.65, joten double sopii.",
+          },
+          {
+            q: "Mikä tyyppi sopii tiedolle, onko peli päättynyt?",
+            o: ["string", "int", "bool", "double"],
+            a: 2,
+            x: "Kyllä/ei-tieto on totuusarvo: bool peliPaattyi = false;",
+          },
+          {
+            q: "Kelpaako rivi C#:lle?",
+            c: "int ika = 14.5;",
+            o: ["Kelpaa", "Ei kelpaa"],
+            a: 1,
+            x: "int-muuttujaan ei voi sijoittaa desimaalilukua.",
+          },
+          {
+            q: "Kelpaako rivi C#:lle?",
+            c: "double hinta = 4;",
+            o: ["Kelpaa", "Ei kelpaa"],
+            a: 0,
+            x: "Kokonaisluku käy myös double-muuttujaan.",
+          },
+          {
+            q: "Kelpaako rivi C#:lle?",
+            c: "string nimi = Aino;",
+            o: ["Kelpaa", "Ei kelpaa"],
+            a: 1,
+            x: 'Teksti tarvitsee lainausmerkit: "Aino".',
+          },
+          {
+            q: "Kelpaako rivi C#:lle?",
+            c: 'char kirjain = "A";',
+            o: ["Kelpaa", "Ei kelpaa"],
+            a: 1,
+            x: "char-arvo kirjoitetaan heittomerkkeihin: 'A'.",
+          },
+          {
+            q: "Kelpaako rivi C#:lle?",
+            c: "bool valmis = True;",
+            o: ["Kelpaa", "Ei kelpaa"],
+            a: 1,
+            x: "C#:ssa true ja false kirjoitetaan pienellä.",
+          },
+          {
+            q: "Kelpaako rivi C#:lle?",
+            c: "double paino = 52,5;",
+            o: ["Kelpaa", "Ei kelpaa"],
+            a: 1,
+            x: "Desimaalierotin on piste: 52.5.",
+          },
+          {
+            q: "Mikä näistä on sallittu nimi muuttujalle?",
+            o: ["2kierros", "kierros 2", "kierros2", "kierros-2"],
+            a: 2,
+            x: "Numero saa olla nimen lopussa, mutta ei alussa. Välilyönnit ja viivat eivät käy.",
+          },
+          {
+            q: "Mikä näistä on hyvä nimi muuttujalle C#:n nimeämistapojen mukaan?",
+            o: [
+              "PelaajanNimi",
+              "pelaajan_nimi",
+              "pelaajanNimi",
+              "PELAAJANNIMI",
+            ],
+            a: 2,
+            x: "Muuttujat kirjoitetaan camelCase-tyylillä pienellä alkukirjaimella.",
+          },
+          {
+            q: "Miksi muuttujan nimi ei kelpaa?",
+            c: "int string = 5;",
+            o: [
+              "Liian lyhyt",
+              "string on varattu sana",
+              "Siinä on numero",
+              "Pitäisi alkaa isolla",
+            ],
+            a: 1,
+            x: "Varattuja sanoja, kuten string, int ja class, ei voi käyttää nimenä.",
+          },
+          {
+            q: "Mikä on luku-muuttujan arvo lopuksi?",
+            c: "int luku = 4;\nluku = luku * 3;\nluku -= 2;",
+            o: ["10", "12", "4", "14"],
+            a: 0,
+            x: "4 · 3 = 12, ja sitten 12 − 2 = 10.",
+          },
+          {
+            q: "Mikä on tulos-muuttujan arvo?",
+            c: "int tulos = 9 / 2;",
+            o: ["4.5", "4", "5", "0"],
+            a: 1,
+            x: "Kokonaislukujen jakolasku katkaisee desimaalit: 9 / 2 = 4.",
+          },
+          {
+            q: "Mikä on s-muuttujan arvo lopuksi?",
+            c: 'string s = "Moi";\ns = s + " kaikki";',
+            o: ['"Moi"', '"Moi kaikki"', '" kaikki"', '"Moikaikki"'],
+            a: 1,
+            x: "Tekstit liitetään yhteen sellaisinaan, myös välilyönti mukaan lukien.",
+          },
+          {
+            q: "Mikä on a-muuttujan arvo lopuksi?",
+            c: "int a = 3;\nint b = a;\nb = 10;",
+            o: ["3", "10", "13", "0"],
+            a: 0,
+            x: "b sai a:n arvon kopiona. Kun b muuttuu, a pysyy ennallaan.",
+          },
+          {
+            q: "Mikä on laskuri-muuttujan arvo lopuksi?",
+            c: "int laskuri = 0;\nlaskuri++;\nlaskuri++;\nlaskuri += 5;",
+            o: ["5", "6", "7", "2"],
+            a: 2,
+            x: "0 → 1 → 2 → 7.",
+          },
+          {
+            q: "Mikä on ok-muuttujan arvo?",
+            c: "int pisteet = 12;\nbool ok = pisteet >= 15;",
+            o: ["true", "false", "12", "15"],
+            a: 1,
+            x: "12 ≥ 15 on epätosi, joten ok saa arvon false.",
+          },
+          {
+            q: "Miten jo esitellyn muuttujan arvoa muutetaan oikein?",
+            c: "int ika = 14;",
+            o: ["int ika = 15;", "ika = 15;", "ika == 15;", "15 = ika;"],
+            a: 1,
+            x: "Muuttuja on jo olemassa, joten tyyppiä ei kirjoiteta uudelleen. Yksi = sijoittaa, == vertailee.",
+          },
+        ];
+        const S4 = { list: [], i: 0, score: 0, ans: null };
+        function startQuiz() {
+          S4.list = shuf(BANK)
+            .slice(0, 10)
+            .map((q) => {
+              const idx = shuf(q.o.map((_, k) => k));
+              return {
+                ...q,
+                o: q.o.length === 2 ? q.o : idx.map((k) => q.o[k]),
+                a: q.o.length === 2 ? q.a : idx.indexOf(q.a),
+              };
+            });
+          S4.i = 0;
+          S4.score = 0;
+          S4.ans = null;
+        }
+        function viewQuiz() {
+          if (S4.i >= S4.list.length) {
+            $("view").innerHTML =
+              `<div class="panel" style="text-align:center"><div class="big">${S4.score} / ${S4.list.length}</div><p class="q" style="margin-top:10px">${S4.score >= 9 ? "Erinomaista!" : S4.score >= 6 ? "Hyvä! Kertaa vielä virheet." : "Kertaa osiot 1–3 ja yritä uudelleen."}</p><button class="btn" id="qAgain">Uusi kierros</button></div>`;
+            return;
+          }
+          const q = S4.list[S4.i],
+            mono =
+              q.o.some((o) => /[=;'"]|^\d/.test(o)) || q.q.includes("nimi");
+          $("view").innerHTML = `<div class="panel" style="max-width:820px">
+    <div class="qhead"><span>Kysymys ${S4.i + 1} / ${S4.list.length}</span><span>Oikein ${S4.score}</span></div><div class="meter"><i style="width:${(S4.i / S4.list.length) * 100}%"></i></div>
+    <p class="q">${esc(q.q)}</p>${q.c ? `<div class="qcode">${hl(q.c).replace(/\n/g, "\n")}</div>` : ""}
+    <div class="opts">${q.o.map((o, k) => `<button class="ans${mono ? " mono" : ""}${S4.ans !== null && k === q.a ? " right" : S4.ans === k && k !== q.a ? " wrong" : ""}" data-qa="${k}" ${S4.ans !== null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+    ${S4.ans !== null ? `<div class="fb"><p class="${S4.ans === q.a ? "g" : "b"}"><b>${S4.ans === q.a ? "Oikein!" : "Ei aivan."}</b> ${esc(q.x)}</p><button class="btn" id="qNext">${S4.i + 1 < S4.list.length ? "Seuraava" : "Tulokset"} →</button></div>` : ""}</div>`;
+          if ($("qNext")) $("qNext").focus({ preventScroll: true });
+        }
+
+        /* ---------- 5. vaikea haaste ---------- */
+        const HARD = [
+          {
+            nimi: "Kauppa",
+            l: [
+              {
+                c: "int hinta = 12;",
+                n: "hinta",
+                t: "int",
+                v: 12,
+                w: "hinta saa arvon 12.",
+              },
+              {
+                c: "int maara = 3;",
+                n: "maara",
+                t: "int",
+                v: 3,
+                w: "maara saa arvon 3.",
+              },
+              {
+                c: "int summa = hinta * maara;",
+                n: "summa",
+                t: "int",
+                v: 36,
+                w: "12 · 3 = 36.",
+              },
+              {
+                c: "summa -= 5;",
+                n: "summa",
+                v: 31,
+                w: "summa -= 5 tarkoittaa summa = summa − 5, eli 36 − 5 = 31.",
+              },
+              {
+                c: "int kympit = summa / 10;",
+                n: "kympit",
+                t: "int",
+                v: 3,
+                w: "Kokonaislukujen jakolasku: 31 / 10 = 3 (desimaalit katkaistaan).",
+              },
+              {
+                c: "int loput = summa % 10;",
+                n: "loput",
+                t: "int",
+                v: 1,
+                w: "Jakojäännös: 31 = 3 · 10 + 1.",
+              },
+              {
+                c: "double puolet = summa / 2;",
+                n: "puolet",
+                t: "double",
+                v: 15,
+                w: "Ansa! summa / 2 lasketaan kokonaislukuina: 31 / 2 = 15. Vasta valmis tulos tallennetaan double-muuttujaan, joten arvo on 15 eikä 15.5.",
+              },
+              {
+                c: "puolet = summa / 2.0;",
+                n: "puolet",
+                v: 15.5,
+                w: "Nyt toinen luku on desimaaliluku 2.0, joten jakolasku tehdään desimaaleina: 15.5.",
+              },
+              {
+                c: "bool kallis = summa > 30;",
+                n: "kallis",
+                t: "bool",
+                v: true,
+                w: "31 > 30 on tosi, joten kallis = true.",
+              },
+            ],
+          },
+          {
+            nimi: "Teksti ja luvut",
+            l: [
+              { c: "int a = 4;", n: "a", t: "int", v: 4, w: "a saa arvon 4." },
+              {
+                c: "int b = a * 2 + 1;",
+                n: "b",
+                t: "int",
+                v: 9,
+                w: "Kertolasku ensin: 4 · 2 = 8, sitten 8 + 1 = 9.",
+              },
+              {
+                c: 'string s = "a=" + a;',
+                n: "s",
+                t: "string",
+                v: "a=4",
+                w: 'Kun tekstiin lisätään luku, luku muuttuu tekstiksi: "a=" + 4 = "a=4".',
+              },
+              {
+                c: "s = s + b;",
+                n: "s",
+                v: "a=49",
+                w: 'Tekstin perään liitetään b:n arvo 9 tekstinä: "a=4" + 9 = "a=49". Lukuja ei lasketa yhteen.',
+              },
+              {
+                c: 'string t = "" + a + b;',
+                n: "t",
+                t: "string",
+                v: "49",
+                w: 'Lauseke lasketaan vasemmalta oikealle. "" + 4 = "4" on jo tekstiä, joten "4" + 9 = "49".',
+              },
+              {
+                c: "int c = a + b;",
+                n: "c",
+                t: "int",
+                v: 13,
+                w: "Kaksi kokonaislukua lasketaan yhteen: 4 + 9 = 13.",
+              },
+              {
+                c: 't = c + "!";',
+                n: "t",
+                v: "13!",
+                w: "Luku 13 muuttuu tekstiksi ja perään liitetään huutomerkki.",
+              },
+              {
+                c: 's = a + b + "x";',
+                n: "s",
+                v: "13x",
+                w: 'Ansa! Vasemmalta oikealle: ensin a + b = 13 lukuina, sitten 13 + "x" = "13x".',
+              },
+            ],
+          },
+          {
+            nimi: "Laskuoperaattorit",
+            l: [
+              {
+                c: "int x = 10;",
+                n: "x",
+                t: "int",
+                v: 10,
+                w: "x saa arvon 10.",
+              },
+              {
+                c: "x *= 3;",
+                n: "x",
+                v: 30,
+                w: "x *= 3 tarkoittaa x = x · 3, eli 10 · 3 = 30.",
+              },
+              {
+                c: "x /= 4;",
+                n: "x",
+                v: 7,
+                w: "x /= 4 tarkoittaa x = x / 4. Kokonaislukujen jakolasku: 30 / 4 = 7.",
+              },
+              {
+                c: "x %= 4;",
+                n: "x",
+                v: 3,
+                w: "x %= 4 tarkoittaa x = x % 4. 7 = 1 · 4 + 3, joten jakojäännös on 3.",
+              },
+              { c: "x = x * x - 1;", n: "x", v: 8, w: "3 · 3 − 1 = 8." },
+              {
+                c: "int y = 2 + 3 * x;",
+                n: "y",
+                t: "int",
+                v: 26,
+                w: "Kertolasku ensin: 3 · 8 = 24, sitten 2 + 24 = 26.",
+              },
+              {
+                c: "y = (2 + 3) * x;",
+                n: "y",
+                v: 40,
+                w: "Sulut ensin: 2 + 3 = 5, sitten 5 · 8 = 40.",
+              },
+              {
+                c: "x = y - x * 2;",
+                n: "x",
+                v: 24,
+                w: "Kertolasku ensin: 8 · 2 = 16, sitten 40 − 16 = 24.",
+              },
+            ],
+          },
+          {
+            nimi: "Muunnokset ja totuusarvot",
+            l: [
+              {
+                c: "double d = 7.9;",
+                n: "d",
+                t: "double",
+                v: 7.9,
+                w: "d saa arvon 7.9.",
+              },
+              {
+                c: "int i = (int)d;",
+                n: "i",
+                t: "int",
+                v: 7,
+                w: "(int) muuntaa luvun kokonaisluvuksi katkaisemalla desimaalit pois. Se ei pyöristä: 7.9 → 7.",
+              },
+              {
+                c: "d = i / 2;",
+                n: "d",
+                v: 3,
+                w: "Ansa! i / 2 lasketaan kokonaislukuina: 7 / 2 = 3. Muuttujan tyyppi double ei muuta laskua.",
+              },
+              {
+                c: "d = i / 2.0;",
+                n: "d",
+                v: 3.5,
+                w: "Kun jakaja on 2.0, lasketaan desimaaleina: 7 / 2.0 = 3.5.",
+              },
+              {
+                c: "bool iso = i > 5;",
+                n: "iso",
+                t: "bool",
+                v: true,
+                w: "7 > 5 on tosi.",
+              },
+              {
+                c: "bool parillinen = i % 2 == 0;",
+                n: "parillinen",
+                t: "bool",
+                v: false,
+                w: "7 % 2 = 1, eikä 1 == 0 ole tosi, joten arvo on false.",
+              },
+              {
+                c: "iso = iso && parillinen;",
+                n: "iso",
+                v: false,
+                w: "&& (ja) on tosi vain, jos molemmat ovat tosia. true && false = false.",
+              },
+              {
+                c: "parillinen = !parillinen || iso;",
+                n: "parillinen",
+                v: true,
+                w: "!parillinen on true. || (tai) on tosi, jos ainakin toinen on tosi: true || false = true.",
+              },
+            ],
+          },
+          {
+            nimi: "Kopiot ja vaihto",
+            l: [
+              { c: "int a = 3;", n: "a", t: "int", v: 3, w: "a saa arvon 3." },
+              { c: "int b = 7;", n: "b", t: "int", v: 7, w: "b saa arvon 7." },
+              { c: "a = a + b;", n: "a", v: 10, w: "3 + 7 = 10." },
+              {
+                c: "b = a - b;",
+                n: "b",
+                v: 3,
+                w: "10 − 7 = 3. Huomaa, että b:llä on nyt a:n alkuperäinen arvo.",
+              },
+              {
+                c: "a = a - b;",
+                n: "a",
+                v: 7,
+                w: "10 − 3 = 7. a ja b vaihtoivat arvonsa ilman apumuuttujaa.",
+              },
+              {
+                c: 'string s1 = "kissa";',
+                n: "s1",
+                t: "string",
+                v: "kissa",
+                w: 's1 saa arvon "kissa".',
+              },
+              {
+                c: "string s2 = s1;",
+                n: "s2",
+                t: "string",
+                v: "kissa",
+                w: 's2 saa s1:n arvon "kissa".',
+              },
+              {
+                c: 's1 = "koira";',
+                n: "s1",
+                v: "koira",
+                q: "s2",
+                w: 's1 muuttuu, mutta s2 pysyy arvossa "kissa". Sijoitus kopioi arvon, eikä muuttujia ole kytketty toisiinsa.',
+              },
+              {
+                c: "s2 = s2 + s1;",
+                n: "s2",
+                v: "kissakoira",
+                w: '"kissa" + "koira" = "kissakoira".',
+              },
+            ],
+          },
+        ];
+        const S5 = {
+          p: 0,
+          i: 0,
+          vars: {},
+          order: [],
+          marks: [],
+          score: 0,
+          ans: null,
+          ok: null,
+          mem: false,
+        };
+        function resetHard() {
+          Object.assign(S5, {
+            i: 0,
+            vars: {},
+            order: [],
+            marks: [],
+            score: 0,
+            ans: null,
+            ok: null,
+          });
+        }
+        function viewHard() {
+          const P = HARD[S5.p],
+            done = S5.i >= P.l.length && S5.ans === null,
+            x = P.l[S5.i];
+          const ask = x ? x.q || x.n : "";
+          let right = "";
+          if (done) {
+            right = `<div class="why" style="margin-top:14px"><p class="q" style="margin:0 0 6px">${S5.score} / ${P.l.length} oikein</p>${S5.score === P.l.length ? "Täydellistä! Kokeile toista ohjelmaa." : "Katso ✗-merkityt rivit ja kokeile ohjelmaa uudelleen."}</div>
+      <div class="ctrl"><button class="btn" id="hAgain">Yritä uudelleen</button></div>`;
+          } else {
+            right = `<p class="q" style="margin:16px 0 0">Mikä on muuttujan <code><b>${esc(ask)}</b></code> arvo rivin ${S5.i + 1} jälkeen?</p>`;
+            if (S5.ans === null)
+              right += `<form class="pred" id="hform"><input id="hin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Arvo" placeholder="arvo"><button class="btn">Tarkista</button></form>`;
+            else {
+              const t = S5.vars[ask].t;
+              right += `<div class="why"><p class="${S5.ok ? "g" : "b"}" style="margin:0 0 4px"><b>${S5.ok ? "Oikein!" : "Ei aivan."}</b> Vastasit ${esc(S5.ans)}. Oikea arvo: <code>${esc(fmt(t, S5.vars[ask].v))}</code></p>${x.w}</div>
+        <div class="ctrl"><button class="btn" id="hNext">${S5.i + 1 < P.l.length ? "Seuraava rivi" : "Tulokset"} →</button></div>`;
+            }
+          }
+          $("view").innerHTML = `
+  <p class="muted" style="margin:0 0 12px;max-width:70ch">Seuraa ohjelmaa päässäsi. Jokaisen rivin jälkeen kerro, mikä kysytyn muuttujan arvo on. Ohjelmissa on ansoja: kokonaislukujen jakolasku, laskujärjestys sekä tekstin ja lukujen yhdistäminen.</p>
+  <div class="chips" style="margin-bottom:18px">${HARD.map((p, k) => `<button data-hard="${k}" aria-pressed="${k === S5.p}">${p.nimi}</button>`).join("")}</div>
+  <div class="two">
+    <div>
+      <div class="qhead"><span>Rivi ${Math.min(S5.i + 1, P.l.length)} / ${P.l.length}</span><span>Oikein ${S5.score}</span></div>
+      <div class="prog">${P.l.map((l, k) => `<div class="${k === S5.i && !done ? "now" : k < S5.i ? "done" : ""}"><span class="ln">${k + 1}</span><span class="mk ${S5.marks[k] === true ? "g" : S5.marks[k] === false ? "b" : ""}">${S5.marks[k] === true ? "✓" : S5.marks[k] === false ? "✗" : ""}</span><span>${hl(l.c)}</span></div>`).join("")}</div>
+      ${right}
+    </div>
+    <div class="panel"><h2>Muisti</h2>
+      <p class="muted" style="margin:0 0 12px;font-size:14px">Yritä ensin ilman muistia. Muisti näyttää arvot ennen nykyistä riviä.</p>
+      <label class="sw"><input type="checkbox" id="hmem" ${S5.mem ? "checked" : ""}> Näytä muisti (vihje)</label>
+      ${S5.mem ? `<div class="mem" style="margin-top:12px">${S5.order.map((n) => boxH(n, S5.vars[n].t, fmt(S5.vars[n].t, S5.vars[n].v))).join("") || '<p class="empty">Muisti on tyhjä.</p>'}</div>` : ""}
+    </div>
+  </div>`;
+          if ($("hin")) $("hin").focus({ preventScroll: true });
+          if ($("hNext")) $("hNext").focus({ preventScroll: true });
+        }
+        function answerHard(v) {
+          const P = HARD[S5.p],
+            x = P.l[S5.i];
+          if (x.t) {
+            S5.vars[x.n] = { t: x.t, v: x.v };
+            S5.order.push(x.n);
+          } else S5.vars[x.n].v = x.v;
+          const ask = x.q || x.n,
+            t = S5.vars[ask].t;
+          S5.ok = norm(t, v) === norm(t, fmt(t, S5.vars[ask].v));
+          S5.ans = v.trim();
+          S5.marks[S5.i] = S5.ok;
+          if (S5.ok) S5.score++;
+        }
+
+        /* ---------- ohjaus ---------- */
+        let tab = "tyypit";
+        function show() {
+          document
+            .querySelectorAll("[data-tab]")
+            .forEach((b) =>
+              b.setAttribute("aria-pressed", b.dataset.tab === tab),
+            );
+          ({
+            tyypit: viewTypes,
+            nimet: viewNames,
+            muutos: viewProg,
+            visa: viewQuiz,
+            haaste: viewHard,
+          })[tab]();
+        }
+        document.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          const d = b.dataset;
+          if (d.tab) {
+            tab = d.tab;
+            if (tab === "nimet" && !S2.list.length) startNames();
+            if (tab === "visa" && !S4.list.length) startQuiz();
+            show();
+          } else if (d.type) {
+            S1.t = d.type;
+            S1.val = "";
+            S1.res = null;
+            viewTypes();
+            $("bn").focus();
+          } else if (d.ex !== undefined) {
+            const x = EXAMPLES[+d.ex];
+            S1.t = x[0];
+            S1.name = x[1];
+            S1.val = x[2];
+            S1.res = null;
+            viewTypes();
+            tryDeclare();
+          } else if (b.id === "clr") {
+            S1.mem = [];
+            S1.res = null;
+            viewTypes();
+          } else if (d.na !== undefined) {
+            if (S2.ans === null) {
+              S2.ans = +d.na;
+              if ((S2.ans === 0) === !checkName(S2.list[S2.i]).e.length)
+                S2.score++;
+              viewNames();
+              $("nNext") && $("nNext").focus({ preventScroll: true });
+            }
+          } else if (b.id === "nNext") {
+            S2.i++;
+            S2.ans = null;
+            viewNames();
+          } else if (b.id === "nAgain") {
+            startNames();
+            viewNames();
+          } else if (d.prog !== undefined) {
+            S3.p = +d.prog;
+            resetProg();
+            viewProg();
+          } else if (b.id === "step") {
+            const x = PROGS[S3.p].l[S3.i];
+            runLine();
+            S3.fb = `<code>${hl(x.c)}</code><br>${x.w}`;
+            viewProg();
+          } else if (b.id === "rst") {
+            resetProg();
+            viewProg();
+          } else if (d.qa !== undefined) {
+            if (S4.ans === null) {
+              S4.ans = +d.qa;
+              if (S4.ans === S4.list[S4.i].a) S4.score++;
+              viewQuiz();
+            }
+          } else if (b.id === "qNext") {
+            S4.i++;
+            S4.ans = null;
+            viewQuiz();
+          } else if (b.id === "qAgain") {
+            startQuiz();
+            viewQuiz();
+          } else if (d.hard !== undefined) {
+            S5.p = +d.hard;
+            resetHard();
+            viewHard();
+          } else if (b.id === "hNext") {
+            S5.i++;
+            S5.ans = null;
+            viewHard();
+          } else if (b.id === "hAgain") {
+            resetHard();
+            viewHard();
+          }
+        });
+        document.addEventListener("change", (e) => {
+          if (e.target.id === "hmem") {
+            S5.mem = e.target.checked;
+            viewHard();
+          } else if (e.target.id === "pred") {
+            S3.predict = e.target.checked;
+            S3.fb = "";
+            viewProg();
+          } else if (e.target.id === "bt") {
+            S1.t = e.target.value;
+            S1.name = $("bn").value;
+            S1.val = $("bv").value;
+            viewTypes();
+          }
+        });
+        document.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (e.target.id === "bform") tryDeclare();
+          else if (e.target.id === "hform") {
+            const v = $("hin").value;
+            if (!v.trim()) return;
+            answerHard(v);
+            viewHard();
+          } else if (e.target.id === "pform") {
+            const v = $("pin").value;
+            if (!v.trim()) return;
+            predict(v);
+            viewProg();
+          }
+        });
+        show();
+      }
+    </script>
+  </body>
+</html>
